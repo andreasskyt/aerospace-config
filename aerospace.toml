@@ -9,7 +9,7 @@ after-startup-command = ['flatten-workspace-tree', 'balance-sizes']
 
 # Notify sketchybar when the focused workspace changes so it can highlight it
 exec-on-workspace-change = ['/bin/bash', '-c',
-    'echo "$(date +%T) ws=$AEROSPACE_FOCUSED_WORKSPACE" >> /tmp/aerospace-debug.log; kill $(cat /tmp/aerospace-ws-pid 2>/dev/null) 2>/dev/null; (sleep 0.3 && /usr/local/bin/sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE) & echo $! > /tmp/aerospace-ws-pid'
+    'echo "$(date +%T) ws=$AEROSPACE_FOCUSED_WORKSPACE app=$(/usr/local/bin/aerospace list-windows --focused --format %{app-bundle-id} 2>/dev/null)" >> /tmp/aerospace-debug.log; kill $(cat /tmp/aerospace-ws-pid 2>/dev/null) 2>/dev/null; (sleep 0.3 && /usr/local/bin/sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE) & echo $! > /tmp/aerospace-ws-pid'
 ]
 
 # Normaliseringer
@@ -24,8 +24,8 @@ default-root-container-orientation = 'auto'
 # Mus følger fokus ved skærm-skift
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 
-# 12 Workspaces: Code, Terminal, Warp, Browser, Notion, Messaging, Obsidian, Zoom, Finder, Recording, Todoist, Excalidraw
-persistent-workspaces = ["C", "G", "W", "B", "N", "M", "O", "Z", "F", "R", "T", "E"]
+# 9 Workspaces: Code, Warp, Browser + AI, Notion + Attio, Messaging, Obsidian, Zoom, Filer, Excalidraw
+persistent-workspaces = ["C", "W", "B", "N", "M", "O", "Z", "F", "E"]
 
 # Tastatur layout
 [key-mapping]
@@ -39,10 +39,10 @@ persistent-workspaces = ["C", "G", "W", "B", "N", "M", "O", "Z", "F", "R", "T", 
 [gaps]
     inner.horizontal = 20
     inner.vertical =   20
-    outer.left =       40   # Wide gutter reserved for the always-on-top Stickies column
-    outer.bottom =     40
-    outer.top =        40
-    outer.right =      40
+    outer.left =       20    # Wide gutter reserved for the always-on-top Stickies column
+    outer.bottom =     20
+    outer.top =        20
+    outer.right =      20
 
 # ========================================
 # AUTO-FLYT APPS TIL WORKSPACE VED ÅBNING
@@ -56,6 +56,10 @@ if.app-id = 'notion.id'
 run = 'move-node-to-workspace N'
 
 [[on-window-detected]]
+if.app-id = 'com.attio.desktop'  # Attio
+run = 'move-node-to-workspace N'
+
+[[on-window-detected]]
 if.app-id = 'com.todesktop.230313mzl4w4u92'  # Cursor
 run = 'move-node-to-workspace C'
 
@@ -64,16 +68,16 @@ if.app-id = 'com.microsoft.VSCode'  # Visual Studio Code
 run = 'move-node-to-workspace C'
 
 [[on-window-detected]]
-if.app-id = 'com.mitchellh.ghostty'  # Ghostty
-run = 'move-node-to-workspace G'
-
-[[on-window-detected]]
 if.app-id = 'dev.warp.Warp-Stable'  # Warp
 run = 'move-node-to-workspace W'
 
 [[on-window-detected]]
 if.app-id = 'com.anthropic.claudefordesktop'  # Claude Desktop
-run = 'move-node-to-workspace G'
+run = 'move-node-to-workspace B'
+
+[[on-window-detected]]
+if.app-id = 'com.openai.codex'  # ChatGPT
+run = 'move-node-to-workspace B'
 
 [[on-window-detected]]
 if.app-id = 'com.tinyspeck.slackmacgap'  # Slack
@@ -96,22 +100,6 @@ if.app-id = 'md.obsidian'  # Obsidian
 run = 'move-node-to-workspace O'
 
 [[on-window-detected]]
-if.app-id = 'com.apple.iMovieApp'  # iMovie → Recording workspace
-run = 'move-node-to-workspace R'
-
-[[on-window-detected]]
-if.app-id = 'com.elgato.StreamDeck'  # Stream Deck
-run = 'move-node-to-workspace R'
-
-[[on-window-detected]]
-if.app-id = 'com.obsproject.obs-studio'  # OBS Studio
-run = 'move-node-to-workspace R'
-
-[[on-window-detected]]
-if.app-id = 'com.apple.QuickTimePlayerX'  # QuickTime Player
-run = 'move-node-to-workspace R'
-
-[[on-window-detected]]
 if.app-id = 'us.zoom.xos'  # Zoom
 run = 'move-node-to-workspace Z'
 
@@ -120,27 +108,39 @@ if.app-id = 'com.apple.finder'  # Finder
 run = ['move-node-to-workspace F', 'layout accordion']
 
 [[on-window-detected]]
-if.app-id = 'com.todoist.mac.Todoist'  # Todoist
-run = 'move-node-to-workspace T'
+if.app-id = 'abnerworks.Typora'  # Typora
+run = 'move-node-to-workspace F'
 
 [[on-window-detected]]
-if.app-id = 'com.chocoford.excalidraw'  # ExcalidrawZ → Excalidraw workspace
+if.app-id = 'com.apple.QuickTimePlayerX'  # QuickTime Player
+run = 'move-node-to-workspace F'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.TextEdit'  # TextEdit
+run = 'move-node-to-workspace F'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.Preview'  # Preview (PDF, billeder)
+run = 'move-node-to-workspace F'
+
+[[on-window-detected]]
+if.app-id = 'com.chocoford.excalidraw'  # ExcalidrawZ, Excalidraw workspace
 run = 'move-node-to-workspace E'
 
-# Stickies is NOT routed to a workspace on purpose — it uses macOS "Floating Window"
+# Stickies is NOT routed to a workspace on purpose: it uses macOS "Floating Window"
 # (always-on-top) so it persists across ALL workspaces, living in the reserved left gutter (outer.left).
 
 [[on-window-detected]]
-if.app-id = 'com.loom.desktop'  # Loom — float so Aerospace doesn't resize it; its window bounds don't match the recording frame
+if.app-id = 'com.loom.desktop'  # Loom: float so Aerospace doesn't resize it; its window bounds don't match the recording frame
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-id = 'com.pais.handy'  # Handy dictation overlay — float so Aerospace doesn't tile its transient bar and reflow the monitor
+if.app-id = 'com.pais.handy'  # Handy dictation overlay: float so Aerospace doesn't tile its transient bar and reflow the monitor
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-id = 'com.lemon.lvoverseas'  # CapCut — pin ALL windows to Recording (R) + float; stops its stray popup windows from landing in other workspaces and hijacking the monitor
-run = ['move-node-to-workspace R', 'layout floating']
+if.app-id = 'com.lemon.lvoverseas'  # CapCut: float so its stray popup windows don't get tiled and hijack the monitor
+run = 'layout floating'
 
 # ========================================
 # HOVEDGENVEJE (Main binding mode)
@@ -164,19 +164,16 @@ run = ['move-node-to-workspace R', 'layout floating']
     alt-shift-l = 'move right'    # ⌥⇧L = Flyt højre
 
     # ------------------
-    # WORKSPACES (5 stk)
+    # WORKSPACES (9 stk)
     # ------------------
     alt-c = 'workspace C'     # ⌥C = Code (Cursor, VS Code)
-    alt-b = 'workspace B'     # ⌥B = Browser
-    alt-n = 'workspace N'     # ⌥N = Notion
+    alt-b = 'workspace B'     # ⌥B = Browser + AI (Chrome, Claude, ChatGPT)
+    alt-n = 'workspace N'     # ⌥N = Notion + Attio
     alt-m = 'workspace M'     # ⌥M = Messaging & Music (Slack, WhatsApp, Messages, Spotify)
     alt-o = 'workspace O'     # ⌥O = Obsidian
-    alt-g = 'workspace G'     # ⌥G = Ghostty/Terminal (Ghostty, Claude Desktop)
     alt-w = 'workspace W'     # ⌥W = Warp
     alt-z = 'workspace Z'     # ⌥Z = Zoom
-    alt-f = 'workspace F'     # ⌥F = Finder
-    alt-r = 'workspace R'     # ⌥R = Recording (OBS, QuickTime, Stream Deck)
-    alt-t = ['exec-and-forget open -a Todoist', 'workspace T']  # ⌥T = Todoist
+    alt-f = 'workspace F'     # ⌥F = Filer (Finder, Typora, QuickTime, TextEdit, Preview)
     alt-e = 'workspace E'     # ⌥E = Excalidraw/notes workspace (just switches; apps auto-land here when opened)
 
     # ------------------
@@ -187,12 +184,9 @@ run = ['move-node-to-workspace R', 'layout floating']
     alt-shift-n = 'move-node-to-workspace N'    # ⌥⇧N = Flyt til Notion
     alt-shift-m = 'move-node-to-workspace M'    # ⌥⇧M = Flyt til Messaging
     alt-shift-o = 'move-node-to-workspace O'    # ⌥⇧O = Flyt til Obsidian
-    alt-shift-g = 'move-node-to-workspace G'     # ⌥⇧G = Flyt til Ghostty/Terminal
     alt-shift-w = 'move-node-to-workspace W'     # ⌥⇧W = Flyt til Warp
     alt-shift-z = 'move-node-to-workspace Z'    # ⌥⇧Z = Flyt til Zoom
     alt-shift-f = 'move-node-to-workspace F'    # ⌥⇧F = Flyt til Finder
-    alt-shift-r = 'move-node-to-workspace R'    # ⌥⇧R = Flyt til Recording
-    alt-shift-t = 'move-node-to-workspace T'    # ⌥⇧T = Flyt til Todoist
     alt-shift-e = 'move-node-to-workspace E'    # ⌥⇧E = Flyt til Excalidraw
 
     # ------------------
@@ -220,7 +214,7 @@ run = ['move-node-to-workspace R', 'layout floating']
     # ------------------
     # SMART APP FOKUS (åbner app + skifter til dens workspace)
     # ------------------
-    # Chrome smart focus removed — alt-b already switches to Browser workspace
+    # Chrome smart focus removed: alt-b already switches to Browser workspace
 
     # ------------------
     # SERVICE MODE
